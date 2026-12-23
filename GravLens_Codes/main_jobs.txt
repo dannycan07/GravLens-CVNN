@@ -1,0 +1,16 @@
+# main matched comparison, lr 1e-3, batch 64, Adam (as original); data split fixed (prep seed 42)
+cv_base_s0 --model cv_fft --bn 1 --seed 0 --epochs 150 --max-minutes 130 --out results/lens_diag/main
+cv_base_s1 --model cv_fft --bn 1 --seed 1 --epochs 150 --max-minutes 130 --out results/lens_diag/main
+cv_base_s2 --model cv_fft --bn 1 --seed 2 --epochs 150 --max-minutes 130 --out results/lens_diag/main
+cv_sd0.1_s0 --model cv_fft --bn 1 --sdrop 0.1 --seed 0 --epochs 150 --max-minutes 130 --out results/lens_diag/main
+cv_sd0.1_s1 --model cv_fft --bn 1 --sdrop 0.1 --seed 1 --epochs 150 --max-minutes 130 --out results/lens_diag/main
+cv_sd0.1_s2 --model cv_fft --bn 1 --sdrop 0.1 --seed 2 --epochs 150 --max-minutes 130 --out results/lens_diag/main
+rv_pix_s0 --model rv_pix --bn 0 --seed 0 --epochs 300 --max-minutes 130 --out results/lens_diag/main
+rv_pix_s1 --model rv_pix --bn 0 --seed 1 --epochs 300 --max-minutes 130 --out results/lens_diag/main
+rv_pix_s2 --model rv_pix --bn 0 --seed 2 --epochs 300 --max-minutes 130 --out results/lens_diag/main
+rv_pix_bn_s0 --model rv_pix --bn 1 --seed 0 --epochs 150 --max-minutes 130 --out results/lens_diag/main
+rv_pix_bn_s1 --model rv_pix --bn 1 --seed 1 --epochs 150 --max-minutes 130 --out results/lens_diag/main
+rv_pix_bn_s2 --model rv_pix --bn 1 --seed 2 --epochs 150 --max-minutes 130 --out results/lens_diag/main
+rv_fft2ch_s0 --model rv_fft2ch --bn 1 --widths 23,45,91 --fc 90 --seed 0 --epochs 150 --max-minutes 130 --out results/lens_diag/main
+rv_fft2ch_s1 --model rv_fft2ch --bn 1 --widths 23,45,91 --fc 90 --seed 1 --epochs 150 --max-minutes 130 --out results/lens_diag/main
+rv_fft2ch_s2 --model rv_fft2ch --bn 1 --widths 23,45,91 --fc 90 --seed 2 --epochs 150 --max-minutes 130 --out results/lens_diag/main

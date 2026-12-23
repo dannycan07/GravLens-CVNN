@@ -26,6 +26,10 @@ What it adds over the original scripts
   * --wd, --sched, --n-train, --max-minutes : regularisation / schedule /
                            data-size / wall-clock controls
 
+  * --device, --bn-recal : GPU support (2026-10-28) and per-epoch BN recalibration
+                           (fixes the eval-mode BN measurement problem found on
+                           2026-10-21); last.pt + test_last_* metrics are also saved.
+
 Run from the fire198 root, e.g.
   python cvnn/GravLens_Codes/lens_train_diag.py --model cv_fft --bn 1 --seed 0 --epochs 300
 """
@@ -275,13 +279,69 @@ def load_split(root, model, name, impl="packed"):
 def predict(model, X, batch_size=256):
     model.eval()
     out = [model(X[i:i + batch_size]) for i in range(0, len(X), batch_size)]
-    return torch.cat(out).numpy()
+    return torch.cat(out).cpu().numpy()
+
+
+@torch.no_grad()
+def recalibrate_bn(model, X, bs=256):
+    """Replace BN running statistics by exact averages over X (the training set).
+
+    Same procedure as bn_recalibration_check.recalibrate, copied here so it
+    sees this module's own dropout classes when the script runs as __main__.
+    Forward passes only (no gradient step), dropout OFF, no RNG consumed ->
+    the training trajectory is unchanged; only what eval mode measures changes.
+    torch BN momentum is restored afterwards.
+    """
+    bns = [m for m in model.modules()
+           if isinstance(m, (ComplexBatchNorm, nn.BatchNorm1d, nn.BatchNorm2d))]
+    if not bns:
+        return
+    saved_mom = {}
+    for m in bns:
+        if not isinstance(m, ComplexBatchNorm):
+            saved_mom[m] = m.momentum
+            m.momentum = None  # cumulative average over all batches
+            m.reset_running_stats()
+    sums = {}
+
+    def hook(mod, inp, out):
+        x = inp[0]
+        real, imag = (x.real, x.imag) if torch.is_complex(x) else x.chunk(2, dim=1)
+        dims, _ = mod._dims_and_shape()
+        n = real.numel() // real.shape[1]
+        mr, mi = real.mean(dims), imag.mean(dims)
+        s = sums.setdefault(mod, [0, 0, 0, 0, 0, 0])
+        s[0] += n; s[1] += mr * n; s[2] += mi * n
+        s[3] += (real ** 2).mean(dims) * n
+        s[4] += (imag ** 2).mean(dims) * n
+        s[5] += (real * imag).mean(dims) * n
+
+    hs = [m.register_forward_hook(hook) for m in bns if isinstance(m, ComplexBatchNorm)]
+    was_training = model.training
+    model.train()
+    for m in model.modules():  # dropout OFF during recalibration
+        if isinstance(m, (nn.Dropout, nn.Dropout2d, ComplexSpatialDropout2d)):
+            m.eval()
+    for i in range(0, len(X), bs):
+        model(X[i:i + bs])
+    for h in hs:
+        h.remove()
+    for m, s in sums.items():
+        n = s[0]
+        mr, mi = s[1] / n, s[2] / n
+        m.running_mean_real.copy_(mr); m.running_mean_imag.copy_(mi)
+        m.running_Vrr.copy_(s[3] / n - mr ** 2 + m.eps)
+        m.running_Vii.copy_(s[4] / n - mi ** 2 + m.eps)
+        m.running_Vri.copy_(s[5] / n - mr * mi)
+    for m, mom in saved_mom.items():
+        m.momentum = mom
+    model.train(was_training)
 
 
 def metrics(pred, y, y_range):
     """MSE (normalised units, mean over all 4 params) + per-param R^2 and MAE.
     R^2 is unchanged by the min-max scaling; MAE is reported in physical units."""
-    y = y.numpy() if torch.is_tensor(y) else y
+    y = y.cpu().numpy() if torch.is_tensor(y) else y
     res = {"mse": float(np.mean((pred - y) ** 2))}
     for j, p in enumerate(PARAM_NAMES):
         ss_res = np.sum((pred[:, j] - y[:, j]) ** 2)
@@ -319,6 +379,10 @@ def main():
     ap.add_argument("--no-test", action="store_true", help="skip final test-set evaluation")
     ap.add_argument("--impl", choices=["packed", "complex"], default="packed",
                     help="CVNN implementation: packed (fast, same maths) or complex (original layers)")
+    ap.add_argument("--device", type=str, default="auto", help="auto (cuda if available) | cpu | cuda | cuda:N")
+    ap.add_argument("--bn-recal", type=int, default=0,
+                    help="1 = recompute BN statistics over the full training set before every "
+                         "evaluation (and so before best.pt selection). Training updates are unchanged.")
     args = ap.parse_args()
 
     torch.set_num_threads(args.threads)
@@ -341,6 +405,13 @@ def main():
         sc = json.load(f)
     y_range = np.array(sc["y_max"]) - np.array(sc["y_min"])
 
+    if args.device == "auto":
+        device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+    else:
+        device = torch.device(args.device)
+    dev_name = torch.cuda.get_device_name(device) if device.type == "cuda" else "cpu"
+    print(f"device: {device} ({dev_name})", flush=True)
+
     trX, trY = load_split(args.root, args.model, "train", args.impl)
     vaX, vaY = load_split(args.root, args.model, "val", args.impl)
     if args.n_train:
@@ -349,6 +420,9 @@ def main():
         trX, trY = trX[keep], trY[keep]
     sub = torch.arange(min(900, len(trX)))  # fixed train subset for eval-mode train loss
     trX_sub, trY_sub = trX[sub], trY[sub]
+    # the whole dataset is small (<0.2 GB) -> keep it on the device
+    trX, trY, vaX, vaY = trX.to(device), trY.to(device), vaX.to(device), vaY.to(device)
+    trX_sub, trY_sub = trX_sub.to(device), trY_sub.to(device)
 
     if args.model == "cv_fft":
         cls = PackedLensCVNN if args.impl == "packed" else LensCVNN
@@ -356,7 +430,9 @@ def main():
     else:
         model = LensRVNN(in_ch=1 if args.model == "rv_pix" else 2, widths=widths,
                          fc=args.fc, bn=bn, sdrop=args.sdrop)
+    model = model.to(device)
     n_params = sum(p.numel() for p in model.parameters() if p.requires_grad)
+    do_recal = bool(args.bn_recal) and bn
 
     if args.wd > 0:
         opt = torch.optim.AdamW(model.parameters(), lr=args.lr, weight_decay=args.wd)
@@ -371,7 +447,8 @@ def main():
     crit = nn.MSELoss()
 
     cfg = dict(vars(args), bn=bn, widths=list(widths), n_params=n_params, run_name=run_name,
-               n_train_used=len(trX), torch_version=torch.__version__)
+               n_train_used=len(trX), torch_version=torch.__version__,
+               device_used=str(device), device_name=dev_name, bn_recal_used=do_recal)
     with open(os.path.join(out_dir, "config.json"), "w") as f:
         json.dump(cfg, f, indent=2)
     print(f"[{run_name}] params={n_params} n_train={len(trX)}", flush=True)
@@ -388,7 +465,7 @@ def main():
         perm = torch.randperm(n)
         tot, gn_sum, nb = 0.0, 0.0, 0
         for i in range(0, n, args.batch_size):
-            idx = perm[i:i + args.batch_size]
+            idx = perm[i:i + args.batch_size].to(device)  # perm drawn on CPU: same order as CPU runs
             opt.zero_grad()
             loss = crit(model(trX[idx]), trY[idx])
             loss.backward()
@@ -398,6 +475,8 @@ def main():
             nb += 1
         t_train = time.time() - t0
         train_loss = tot / n
+        if do_recal:
+            recalibrate_bn(model, trX)
         tr_eval = metrics(predict(model, trX_sub), trY_sub, y_range)
         va = metrics(predict(model, vaX), vaY, y_range)
         lr_now = opt.param_groups[0]["lr"]
@@ -429,17 +508,28 @@ def main():
     total_s = time.time() - t_start
 
     # Final evaluation of the best-val checkpoint
-    model.load_state_dict(torch.load(os.path.join(out_dir, "best.pt")))
+    # Last-epoch weights too: shows whether training longer helped or overfitted.
+    # (With --bn-recal the BN statistics in both checkpoints are already recalibrated.)
+    torch.save(model.state_dict(), os.path.join(out_dir, "last.pt"))
+    teX = teY = None
+    if not args.no_test:
+        teX, teY = load_split(args.root, args.model, "test", args.impl)
+        teX, teY = teX.to(device), teY.to(device)
+        pred_last = predict(model, teX)
+        last_test = metrics(pred_last, teY, y_range)
+        np.savez(os.path.join(out_dir, "test_predictions_last.npz"), pred=pred_last, y=teY.cpu().numpy())
+    model.load_state_dict(torch.load(os.path.join(out_dir, "best.pt"), map_location=device))
     summary = {"run_name": run_name, "model": args.model, "bn": bn, "sdrop": args.sdrop,
                "seed": args.seed, "lr": args.lr, "wd": args.wd, "sched": args.sched,
                "n_params": n_params, "n_train": len(trX), "epochs_run": ep,
-               "best_epoch": best_ep, "total_seconds": total_s, "sec_per_epoch": total_s / ep}
+               "best_epoch": best_ep, "total_seconds": total_s, "sec_per_epoch": total_s / ep,
+               "device": dev_name, "bn_recal": do_recal}
     summary.update({f"val_{k}": v for k, v in metrics(predict(model, vaX), vaY, y_range).items()})
     if not args.no_test:
-        teX, teY = load_split(args.root, args.model, "test", args.impl)
         pred = predict(model, teX)
         summary.update({f"test_{k}": v for k, v in metrics(pred, teY, y_range).items()})
-        np.savez(os.path.join(out_dir, "test_predictions.npz"), pred=pred, y=teY.numpy())
+        summary.update({f"test_last_{k}": v for k, v in last_test.items()})
+        np.savez(os.path.join(out_dir, "test_predictions.npz"), pred=pred, y=teY.cpu().numpy())
     with open(os.path.join(out_dir, "summary.json"), "w") as f:
         json.dump(summary, f, indent=2)
     print(f"[{run_name}] done in {total_s/60:.1f} min, best ep {best_ep}, val mse {best_v:.3e}", flush=True)
