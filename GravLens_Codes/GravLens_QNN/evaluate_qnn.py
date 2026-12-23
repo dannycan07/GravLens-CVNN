@@ -7,7 +7,7 @@ If DATA_DIR also holds H_fresh.npy / Y_fresh.npy (lenses from another generator 
 used nowhere else), every model is scored on those too (columns fresh_*), and their
 per-lens squared errors go to errors.npz for bootstrapping.
 
-summary.csv : one row per run. For the BatchNorm nets (cvnn, rvnn) test metrics are
+summary.csv : one row per run. For the BatchNorm nets (cvnn*, rvnn*) test metrics are
               recomputed after replacing the BN running statistics by exact averages
               over the run's own training set (project rule: recalibrate before evaluating);
               the as-trained number is kept as test_mse_ema. Validation is not used.
@@ -92,7 +92,7 @@ def main(results, data, out_summary, out_shots, out_errors):
         job["test_mse_ema"] = job["test_mse"]
         job.setdefault("aug", 0)
         te = X[N_TRAIN + N_VAL:]
-        if job["model"] in ("cvnn", "rvnn"):
+        if job["model"].startswith(("cvnn", "rvnn")):
             recalibrate(m, X[:job["n_train"]])
         with torch.no_grad():
             job.update(score(m(te).numpy(), y))

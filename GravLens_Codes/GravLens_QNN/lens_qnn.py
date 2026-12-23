@@ -183,13 +183,25 @@ class QuadraticEquivariant(nn.Module):
         return self.head(torch.cat([I, Q.abs()], 1), Q)
 
 
+class SplitBatchNorm(nn.Module):
+    """Ordinary BatchNorm on Re and Im separately: the RVNN's normaliser on complex units."""
+
+    def __init__(self, w):
+        super().__init__()
+        self.re, self.im = nn.BatchNorm1d(w), nn.BatchNorm1d(w)
+
+    def forward(self, x):
+        return torch.complex(self.re(x.real), self.im(x.imag))
+
+
 class CVNN(nn.Module):
     """GravLensHarmonicMLP with free widths; (128, 64) on 32x9 inputs is the original."""
 
-    def __init__(self, n_in, w1, w2):
+    def __init__(self, n_in, w1, w2, split_bn=False):
         super().__init__()
-        self.fc1, self.bn1 = ComplexLinear(n_in, w1), ComplexBatchNorm(w1, spatial=False)
-        self.fc2, self.bn2 = ComplexLinear(w1, w2), ComplexBatchNorm(w2, spatial=False)
+        bn = SplitBatchNorm if split_bn else (lambda w: ComplexBatchNorm(w, spatial=False))
+        self.fc1, self.bn1 = ComplexLinear(n_in, w1), bn(w1)
+        self.fc2, self.bn2 = ComplexLinear(w1, w2), bn(w2)
         self.fc3, self.act = ComplexLinear(w2, 4), CRELU()
         self.readout = nn.Linear(8, 4)
 
@@ -200,13 +212,15 @@ class CVNN(nn.Module):
 
 
 class RVNN(nn.Module):
-    """Real MLP on [Re, Im], same depth and normalisation."""
+    """Real MLP on [Re, Im], same depth and normalisation. readout=True adds the CVNN's
+    8 -> 4 output layer, so that against CVNN(split_bn=True) only the arithmetic differs."""
 
-    def __init__(self, n_in, w1, w2):
+    def __init__(self, n_in, w1, w2, readout=False):
         super().__init__()
+        out = [nn.Linear(w2, 8), nn.Linear(8, 4)] if readout else [nn.Linear(w2, 4)]
         self.net = nn.Sequential(
             nn.Linear(2 * n_in, w1), nn.BatchNorm1d(w1), nn.ReLU(),
-            nn.Linear(w1, w2), nn.BatchNorm1d(w2), nn.ReLU(), nn.Linear(w2, 4), nn.Sigmoid())
+            nn.Linear(w1, w2), nn.BatchNorm1d(w2), nn.ReLU(), *out, nn.Sigmoid())
 
     def forward(self, x):
         x = x.flatten(1)
@@ -220,7 +234,9 @@ def build(name, size, n_in, lo, hi):
         return QNNGeneric(size, lo, hi)
     if name == "quad_eq":
         return QuadraticEquivariant(size, lo, hi)
-    return {"cvnn": CVNN, "rvnn": RVNN}[name](n_in, size, max(2, size // 2))
+    w = n_in, size, max(2, size // 2)
+    return {"cvnn": lambda: CVNN(*w), "cvnn_splitbn": lambda: CVNN(*w, split_bn=True),
+            "rvnn": lambda: RVNN(*w), "rvnn_readout": lambda: RVNN(*w, readout=True)}[name]()
 
 
 def n_params(model):
