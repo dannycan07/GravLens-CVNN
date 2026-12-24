@@ -1,0 +1,30 @@
+# Follow-up controls for long300 (24 Dec 2026). Fixed before running: every setup gets 5 seeds, scored once all are done.
+# Same settings as long300_jobs.txt. Seeds 0-2 of cv_base, cv_nobn, cv_sd0.1 and rv_fft2ch are already in results/lens_diag/long300.
+cv_base_s3 --model cv_fft --bn 1 --seed 3 --epochs 300 --bn-recal 1 --device auto --out results/lens_diag/long300_controls
+cv_base_s4 --model cv_fft --bn 1 --seed 4 --epochs 300 --bn-recal 1 --device auto --out results/lens_diag/long300_controls
+rv_fft2ch_s3 --model rv_fft2ch --bn 1 --widths 23,45,91 --fc 90 --seed 3 --epochs 300 --bn-recal 1 --device auto --out results/lens_diag/long300_controls
+rv_fft2ch_s4 --model rv_fft2ch --bn 1 --widths 23,45,91 --fc 90 --seed 4 --epochs 300 --bn-recal 1 --device auto --out results/lens_diag/long300_controls
+rv_fft2ch_nobn_s0 --model rv_fft2ch --bn 0 --widths 23,45,91 --fc 90 --seed 0 --epochs 300 --bn-recal 1 --device auto --out results/lens_diag/long300_controls
+rv_fft2ch_nobn_s1 --model rv_fft2ch --bn 0 --widths 23,45,91 --fc 90 --seed 1 --epochs 300 --bn-recal 1 --device auto --out results/lens_diag/long300_controls
+rv_fft2ch_nobn_s2 --model rv_fft2ch --bn 0 --widths 23,45,91 --fc 90 --seed 2 --epochs 300 --bn-recal 1 --device auto --out results/lens_diag/long300_controls
+rv_fft2ch_nobn_s3 --model rv_fft2ch --bn 0 --widths 23,45,91 --fc 90 --seed 3 --epochs 300 --bn-recal 1 --device auto --out results/lens_diag/long300_controls
+rv_fft2ch_nobn_s4 --model rv_fft2ch --bn 0 --widths 23,45,91 --fc 90 --seed 4 --epochs 300 --bn-recal 1 --device auto --out results/lens_diag/long300_controls
+cv_nobn_s3 --model cv_fft --bn 0 --seed 3 --epochs 300 --bn-recal 1 --device auto --out results/lens_diag/long300_controls
+cv_nobn_s4 --model cv_fft --bn 0 --seed 4 --epochs 300 --bn-recal 1 --device auto --out results/lens_diag/long300_controls
+rv_fft2ch_sd0.1_s0 --model rv_fft2ch --bn 1 --sdrop 0.1 --widths 23,45,91 --fc 90 --seed 0 --epochs 300 --bn-recal 1 --device auto --out results/lens_diag/long300_controls
+rv_fft2ch_sd0.1_s1 --model rv_fft2ch --bn 1 --sdrop 0.1 --widths 23,45,91 --fc 90 --seed 1 --epochs 300 --bn-recal 1 --device auto --out results/lens_diag/long300_controls
+rv_fft2ch_sd0.1_s2 --model rv_fft2ch --bn 1 --sdrop 0.1 --widths 23,45,91 --fc 90 --seed 2 --epochs 300 --bn-recal 1 --device auto --out results/lens_diag/long300_controls
+rv_fft2ch_sd0.1_s3 --model rv_fft2ch --bn 1 --sdrop 0.1 --widths 23,45,91 --fc 90 --seed 3 --epochs 300 --bn-recal 1 --device auto --out results/lens_diag/long300_controls
+rv_fft2ch_sd0.1_s4 --model rv_fft2ch --bn 1 --sdrop 0.1 --widths 23,45,91 --fc 90 --seed 4 --epochs 300 --bn-recal 1 --device auto --out results/lens_diag/long300_controls
+cv_sd0.1_s3 --model cv_fft --bn 1 --sdrop 0.1 --seed 3 --epochs 300 --bn-recal 1 --device auto --out results/lens_diag/long300_controls
+cv_sd0.1_s4 --model cv_fft --bn 1 --sdrop 0.1 --seed 4 --epochs 300 --bn-recal 1 --device auto --out results/lens_diag/long300_controls
+rv_fft2ch_wide_s0 --model rv_fft2ch --bn 1 --widths 32,64,128 --fc 128 --seed 0 --epochs 300 --bn-recal 1 --device auto --out results/lens_diag/long300_controls
+rv_fft2ch_wide_s1 --model rv_fft2ch --bn 1 --widths 32,64,128 --fc 128 --seed 1 --epochs 300 --bn-recal 1 --device auto --out results/lens_diag/long300_controls
+rv_fft2ch_wide_s2 --model rv_fft2ch --bn 1 --widths 32,64,128 --fc 128 --seed 2 --epochs 300 --bn-recal 1 --device auto --out results/lens_diag/long300_controls
+rv_fft2ch_wide_s3 --model rv_fft2ch --bn 1 --widths 32,64,128 --fc 128 --seed 3 --epochs 300 --bn-recal 1 --device auto --out results/lens_diag/long300_controls
+rv_fft2ch_wide_s4 --model rv_fft2ch --bn 1 --widths 32,64,128 --fc 128 --seed 4 --epochs 300 --bn-recal 1 --device auto --out results/lens_diag/long300_controls
+rv_pix_bn_56k_s0 --model rv_pix --bn 1 --widths 23,45,91 --fc 90 --seed 0 --epochs 300 --bn-recal 1 --device auto --out results/lens_diag/long300_controls
+rv_pix_bn_56k_s1 --model rv_pix --bn 1 --widths 23,45,91 --fc 90 --seed 1 --epochs 300 --bn-recal 1 --device auto --out results/lens_diag/long300_controls
+rv_pix_bn_56k_s2 --model rv_pix --bn 1 --widths 23,45,91 --fc 90 --seed 2 --epochs 300 --bn-recal 1 --device auto --out results/lens_diag/long300_controls
+rv_pix_bn_56k_s3 --model rv_pix --bn 1 --widths 23,45,91 --fc 90 --seed 3 --epochs 300 --bn-recal 1 --device auto --out results/lens_diag/long300_controls
+rv_pix_bn_56k_s4 --model rv_pix --bn 1 --widths 23,45,91 --fc 90 --seed 4 --epochs 300 --bn-recal 1 --device auto --out results/lens_diag/long300_controls
