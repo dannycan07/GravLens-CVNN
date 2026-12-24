@@ -257,18 +257,18 @@ class PackedLensCVNN(nn.Module):
 # --------------------------------------------------------------------------
 # Data
 # --------------------------------------------------------------------------
-def load_split(root, model, name, impl="packed"):
+def load_split(root, model, name, impl="packed", data="prepped_data"):
     if model == "rv_pix":
-        X = np.load(os.path.join(root, "prepped_data/lens_rv", f"{name}_X.npy")).astype(np.float32)
+        X = np.load(os.path.join(root, data, "lens_rv", f"{name}_X.npy")).astype(np.float32)
         X = torch.from_numpy(X)
     else:
-        Xc = np.load(os.path.join(root, "prepped_data/lens_cv", f"{name}_X.npy"))
+        Xc = np.load(os.path.join(root, data, "lens_cv", f"{name}_X.npy"))
         if model == "cv_fft" and impl == "complex":
             X = torch.from_numpy(Xc.astype(np.complex64))
         else:  # rv_fft2ch, or packed CVNN: identical FFT input as [Re, Im] channels
             X = torch.from_numpy(np.concatenate([Xc.real, Xc.imag], axis=1).astype(np.float32))
     # labels are identical across lens_rv / lens_cv (same permutation in data_prep_lens.py)
-    y = np.load(os.path.join(root, "prepped_data/lens_rv", f"{name}_y.npy")).astype(np.float32)
+    y = np.load(os.path.join(root, data, "lens_rv", f"{name}_y.npy")).astype(np.float32)
     return X, torch.from_numpy(y)
 
 
@@ -374,6 +374,8 @@ def main():
     ap.add_argument("--threads", type=int, default=4)
     ap.add_argument("--max-minutes", type=float, default=0, help="stop after this wall time (0 = off)")
     ap.add_argument("--root", type=str, default=".", help="fire198 root")
+    ap.add_argument("--data-dir", type=str, default="prepped_data",
+                    help="folder with lens_rv, lens_cv and lens_scaler.json, relative to --root")
     ap.add_argument("--out", type=str, default="results/lens_diag")
     ap.add_argument("--run-name", type=str, default="")
     ap.add_argument("--no-test", action="store_true", help="skip final test-set evaluation")
@@ -401,7 +403,7 @@ def main():
     out_dir = os.path.join(args.root, args.out, run_name)
     os.makedirs(out_dir, exist_ok=True)
 
-    with open(os.path.join(args.root, "prepped_data/lens_scaler.json")) as f:
+    with open(os.path.join(args.root, args.data_dir, "lens_scaler.json")) as f:
         sc = json.load(f)
     y_range = np.array(sc["y_max"]) - np.array(sc["y_min"])
 
@@ -412,8 +414,8 @@ def main():
     dev_name = torch.cuda.get_device_name(device) if device.type == "cuda" else "cpu"
     print(f"device: {device} ({dev_name})", flush=True)
 
-    trX, trY = load_split(args.root, args.model, "train", args.impl)
-    vaX, vaY = load_split(args.root, args.model, "val", args.impl)
+    trX, trY = load_split(args.root, args.model, "train", args.impl, args.data_dir)
+    vaX, vaY = load_split(args.root, args.model, "val", args.impl, args.data_dir)
     if args.n_train:
         g = torch.Generator().manual_seed(1234)  # same subset for every seed/model
         keep = torch.randperm(len(trX), generator=g)[:args.n_train]
@@ -513,7 +515,7 @@ def main():
     torch.save(model.state_dict(), os.path.join(out_dir, "last.pt"))
     teX = teY = None
     if not args.no_test:
-        teX, teY = load_split(args.root, args.model, "test", args.impl)
+        teX, teY = load_split(args.root, args.model, "test", args.impl, args.data_dir)
         teX, teY = teX.to(device), teY.to(device)
         pred_last = predict(model, teX)
         last_test = metrics(pred_last, teY, y_range)
