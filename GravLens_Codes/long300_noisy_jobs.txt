@@ -1,0 +1,65 @@
+# Blurred, noisy lenses on the 2D FFT input (written 24 Dec 2026, before any run). 2 noise levels x 3 networks x 2 dropout settings x 5 seeds = 60 runs.
+# Data first: data_prep_lens_observed.py --noise 0.02 --out prepped_data_n02, and --noise 0.1 --out prepped_data_n10.
+# Rules: dropout is chosen for each network and noise level by mean validation MSE over the 5 seeds. Test MSE is read once, after all 60 runs.
+# Primary: chosen CVNN minus chosen equal-parameter real net, and minus chosen equal-real-width real net, at each noise level.
+# Welch on seed means, Holm over these 4 tests at 0.05. Everything else is secondary. Same settings as long300_jobs.txt.
+n02_cv_sd0_s0 --model cv_fft --bn 1 --sdrop 0 --seed 0 --epochs 300 --bn-recal 1 --device auto --data-dir prepped_data_n02 --out results/lens_diag/long300_noisy
+n02_cv_sd0.1_s0 --model cv_fft --bn 1 --sdrop 0.1 --seed 0 --epochs 300 --bn-recal 1 --device auto --data-dir prepped_data_n02 --out results/lens_diag/long300_noisy
+n02_rv_sd0_s0 --model rv_fft2ch --widths 23,45,91 --fc 90 --bn 1 --sdrop 0 --seed 0 --epochs 300 --bn-recal 1 --device auto --data-dir prepped_data_n02 --out results/lens_diag/long300_noisy
+n02_rv_sd0.1_s0 --model rv_fft2ch --widths 23,45,91 --fc 90 --bn 1 --sdrop 0.1 --seed 0 --epochs 300 --bn-recal 1 --device auto --data-dir prepped_data_n02 --out results/lens_diag/long300_noisy
+n02_rvwide_sd0_s0 --model rv_fft2ch --widths 32,64,128 --fc 128 --bn 1 --sdrop 0 --seed 0 --epochs 300 --bn-recal 1 --device auto --data-dir prepped_data_n02 --out results/lens_diag/long300_noisy
+n02_rvwide_sd0.1_s0 --model rv_fft2ch --widths 32,64,128 --fc 128 --bn 1 --sdrop 0.1 --seed 0 --epochs 300 --bn-recal 1 --device auto --data-dir prepped_data_n02 --out results/lens_diag/long300_noisy
+n10_cv_sd0_s0 --model cv_fft --bn 1 --sdrop 0 --seed 0 --epochs 300 --bn-recal 1 --device auto --data-dir prepped_data_n10 --out results/lens_diag/long300_noisy
+n10_cv_sd0.1_s0 --model cv_fft --bn 1 --sdrop 0.1 --seed 0 --epochs 300 --bn-recal 1 --device auto --data-dir prepped_data_n10 --out results/lens_diag/long300_noisy
+n10_rv_sd0_s0 --model rv_fft2ch --widths 23,45,91 --fc 90 --bn 1 --sdrop 0 --seed 0 --epochs 300 --bn-recal 1 --device auto --data-dir prepped_data_n10 --out results/lens_diag/long300_noisy
+n10_rv_sd0.1_s0 --model rv_fft2ch --widths 23,45,91 --fc 90 --bn 1 --sdrop 0.1 --seed 0 --epochs 300 --bn-recal 1 --device auto --data-dir prepped_data_n10 --out results/lens_diag/long300_noisy
+n10_rvwide_sd0_s0 --model rv_fft2ch --widths 32,64,128 --fc 128 --bn 1 --sdrop 0 --seed 0 --epochs 300 --bn-recal 1 --device auto --data-dir prepped_data_n10 --out results/lens_diag/long300_noisy
+n10_rvwide_sd0.1_s0 --model rv_fft2ch --widths 32,64,128 --fc 128 --bn 1 --sdrop 0.1 --seed 0 --epochs 300 --bn-recal 1 --device auto --data-dir prepped_data_n10 --out results/lens_diag/long300_noisy
+n02_cv_sd0_s1 --model cv_fft --bn 1 --sdrop 0 --seed 1 --epochs 300 --bn-recal 1 --device auto --data-dir prepped_data_n02 --out results/lens_diag/long300_noisy
+n02_cv_sd0.1_s1 --model cv_fft --bn 1 --sdrop 0.1 --seed 1 --epochs 300 --bn-recal 1 --device auto --data-dir prepped_data_n02 --out results/lens_diag/long300_noisy
+n02_rv_sd0_s1 --model rv_fft2ch --widths 23,45,91 --fc 90 --bn 1 --sdrop 0 --seed 1 --epochs 300 --bn-recal 1 --device auto --data-dir prepped_data_n02 --out results/lens_diag/long300_noisy
+n02_rv_sd0.1_s1 --model rv_fft2ch --widths 23,45,91 --fc 90 --bn 1 --sdrop 0.1 --seed 1 --epochs 300 --bn-recal 1 --device auto --data-dir prepped_data_n02 --out results/lens_diag/long300_noisy
+n02_rvwide_sd0_s1 --model rv_fft2ch --widths 32,64,128 --fc 128 --bn 1 --sdrop 0 --seed 1 --epochs 300 --bn-recal 1 --device auto --data-dir prepped_data_n02 --out results/lens_diag/long300_noisy
+n02_rvwide_sd0.1_s1 --model rv_fft2ch --widths 32,64,128 --fc 128 --bn 1 --sdrop 0.1 --seed 1 --epochs 300 --bn-recal 1 --device auto --data-dir prepped_data_n02 --out results/lens_diag/long300_noisy
+n10_cv_sd0_s1 --model cv_fft --bn 1 --sdrop 0 --seed 1 --epochs 300 --bn-recal 1 --device auto --data-dir prepped_data_n10 --out results/lens_diag/long300_noisy
+n10_cv_sd0.1_s1 --model cv_fft --bn 1 --sdrop 0.1 --seed 1 --epochs 300 --bn-recal 1 --device auto --data-dir prepped_data_n10 --out results/lens_diag/long300_noisy
+n10_rv_sd0_s1 --model rv_fft2ch --widths 23,45,91 --fc 90 --bn 1 --sdrop 0 --seed 1 --epochs 300 --bn-recal 1 --device auto --data-dir prepped_data_n10 --out results/lens_diag/long300_noisy
+n10_rv_sd0.1_s1 --model rv_fft2ch --widths 23,45,91 --fc 90 --bn 1 --sdrop 0.1 --seed 1 --epochs 300 --bn-recal 1 --device auto --data-dir prepped_data_n10 --out results/lens_diag/long300_noisy
+n10_rvwide_sd0_s1 --model rv_fft2ch --widths 32,64,128 --fc 128 --bn 1 --sdrop 0 --seed 1 --epochs 300 --bn-recal 1 --device auto --data-dir prepped_data_n10 --out results/lens_diag/long300_noisy
+n10_rvwide_sd0.1_s1 --model rv_fft2ch --widths 32,64,128 --fc 128 --bn 1 --sdrop 0.1 --seed 1 --epochs 300 --bn-recal 1 --device auto --data-dir prepped_data_n10 --out results/lens_diag/long300_noisy
+n02_cv_sd0_s2 --model cv_fft --bn 1 --sdrop 0 --seed 2 --epochs 300 --bn-recal 1 --device auto --data-dir prepped_data_n02 --out results/lens_diag/long300_noisy
+n02_cv_sd0.1_s2 --model cv_fft --bn 1 --sdrop 0.1 --seed 2 --epochs 300 --bn-recal 1 --device auto --data-dir prepped_data_n02 --out results/lens_diag/long300_noisy
+n02_rv_sd0_s2 --model rv_fft2ch --widths 23,45,91 --fc 90 --bn 1 --sdrop 0 --seed 2 --epochs 300 --bn-recal 1 --device auto --data-dir prepped_data_n02 --out results/lens_diag/long300_noisy
+n02_rv_sd0.1_s2 --model rv_fft2ch --widths 23,45,91 --fc 90 --bn 1 --sdrop 0.1 --seed 2 --epochs 300 --bn-recal 1 --device auto --data-dir prepped_data_n02 --out results/lens_diag/long300_noisy
+n02_rvwide_sd0_s2 --model rv_fft2ch --widths 32,64,128 --fc 128 --bn 1 --sdrop 0 --seed 2 --epochs 300 --bn-recal 1 --device auto --data-dir prepped_data_n02 --out results/lens_diag/long300_noisy
+n02_rvwide_sd0.1_s2 --model rv_fft2ch --widths 32,64,128 --fc 128 --bn 1 --sdrop 0.1 --seed 2 --epochs 300 --bn-recal 1 --device auto --data-dir prepped_data_n02 --out results/lens_diag/long300_noisy
+n10_cv_sd0_s2 --model cv_fft --bn 1 --sdrop 0 --seed 2 --epochs 300 --bn-recal 1 --device auto --data-dir prepped_data_n10 --out results/lens_diag/long300_noisy
+n10_cv_sd0.1_s2 --model cv_fft --bn 1 --sdrop 0.1 --seed 2 --epochs 300 --bn-recal 1 --device auto --data-dir prepped_data_n10 --out results/lens_diag/long300_noisy
+n10_rv_sd0_s2 --model rv_fft2ch --widths 23,45,91 --fc 90 --bn 1 --sdrop 0 --seed 2 --epochs 300 --bn-recal 1 --device auto --data-dir prepped_data_n10 --out results/lens_diag/long300_noisy
+n10_rv_sd0.1_s2 --model rv_fft2ch --widths 23,45,91 --fc 90 --bn 1 --sdrop 0.1 --seed 2 --epochs 300 --bn-recal 1 --device auto --data-dir prepped_data_n10 --out results/lens_diag/long300_noisy
+n10_rvwide_sd0_s2 --model rv_fft2ch --widths 32,64,128 --fc 128 --bn 1 --sdrop 0 --seed 2 --epochs 300 --bn-recal 1 --device auto --data-dir prepped_data_n10 --out results/lens_diag/long300_noisy
+n10_rvwide_sd0.1_s2 --model rv_fft2ch --widths 32,64,128 --fc 128 --bn 1 --sdrop 0.1 --seed 2 --epochs 300 --bn-recal 1 --device auto --data-dir prepped_data_n10 --out results/lens_diag/long300_noisy
+n02_cv_sd0_s3 --model cv_fft --bn 1 --sdrop 0 --seed 3 --epochs 300 --bn-recal 1 --device auto --data-dir prepped_data_n02 --out results/lens_diag/long300_noisy
+n02_cv_sd0.1_s3 --model cv_fft --bn 1 --sdrop 0.1 --seed 3 --epochs 300 --bn-recal 1 --device auto --data-dir prepped_data_n02 --out results/lens_diag/long300_noisy
+n02_rv_sd0_s3 --model rv_fft2ch --widths 23,45,91 --fc 90 --bn 1 --sdrop 0 --seed 3 --epochs 300 --bn-recal 1 --device auto --data-dir prepped_data_n02 --out results/lens_diag/long300_noisy
+n02_rv_sd0.1_s3 --model rv_fft2ch --widths 23,45,91 --fc 90 --bn 1 --sdrop 0.1 --seed 3 --epochs 300 --bn-recal 1 --device auto --data-dir prepped_data_n02 --out results/lens_diag/long300_noisy
+n02_rvwide_sd0_s3 --model rv_fft2ch --widths 32,64,128 --fc 128 --bn 1 --sdrop 0 --seed 3 --epochs 300 --bn-recal 1 --device auto --data-dir prepped_data_n02 --out results/lens_diag/long300_noisy
+n02_rvwide_sd0.1_s3 --model rv_fft2ch --widths 32,64,128 --fc 128 --bn 1 --sdrop 0.1 --seed 3 --epochs 300 --bn-recal 1 --device auto --data-dir prepped_data_n02 --out results/lens_diag/long300_noisy
+n10_cv_sd0_s3 --model cv_fft --bn 1 --sdrop 0 --seed 3 --epochs 300 --bn-recal 1 --device auto --data-dir prepped_data_n10 --out results/lens_diag/long300_noisy
+n10_cv_sd0.1_s3 --model cv_fft --bn 1 --sdrop 0.1 --seed 3 --epochs 300 --bn-recal 1 --device auto --data-dir prepped_data_n10 --out results/lens_diag/long300_noisy
+n10_rv_sd0_s3 --model rv_fft2ch --widths 23,45,91 --fc 90 --bn 1 --sdrop 0 --seed 3 --epochs 300 --bn-recal 1 --device auto --data-dir prepped_data_n10 --out results/lens_diag/long300_noisy
+n10_rv_sd0.1_s3 --model rv_fft2ch --widths 23,45,91 --fc 90 --bn 1 --sdrop 0.1 --seed 3 --epochs 300 --bn-recal 1 --device auto --data-dir prepped_data_n10 --out results/lens_diag/long300_noisy
+n10_rvwide_sd0_s3 --model rv_fft2ch --widths 32,64,128 --fc 128 --bn 1 --sdrop 0 --seed 3 --epochs 300 --bn-recal 1 --device auto --data-dir prepped_data_n10 --out results/lens_diag/long300_noisy
+n10_rvwide_sd0.1_s3 --model rv_fft2ch --widths 32,64,128 --fc 128 --bn 1 --sdrop 0.1 --seed 3 --epochs 300 --bn-recal 1 --device auto --data-dir prepped_data_n10 --out results/lens_diag/long300_noisy
+n02_cv_sd0_s4 --model cv_fft --bn 1 --sdrop 0 --seed 4 --epochs 300 --bn-recal 1 --device auto --data-dir prepped_data_n02 --out results/lens_diag/long300_noisy
+n02_cv_sd0.1_s4 --model cv_fft --bn 1 --sdrop 0.1 --seed 4 --epochs 300 --bn-recal 1 --device auto --data-dir prepped_data_n02 --out results/lens_diag/long300_noisy
+n02_rv_sd0_s4 --model rv_fft2ch --widths 23,45,91 --fc 90 --bn 1 --sdrop 0 --seed 4 --epochs 300 --bn-recal 1 --device auto --data-dir prepped_data_n02 --out results/lens_diag/long300_noisy
+n02_rv_sd0.1_s4 --model rv_fft2ch --widths 23,45,91 --fc 90 --bn 1 --sdrop 0.1 --seed 4 --epochs 300 --bn-recal 1 --device auto --data-dir prepped_data_n02 --out results/lens_diag/long300_noisy
+n02_rvwide_sd0_s4 --model rv_fft2ch --widths 32,64,128 --fc 128 --bn 1 --sdrop 0 --seed 4 --epochs 300 --bn-recal 1 --device auto --data-dir prepped_data_n02 --out results/lens_diag/long300_noisy
+n02_rvwide_sd0.1_s4 --model rv_fft2ch --widths 32,64,128 --fc 128 --bn 1 --sdrop 0.1 --seed 4 --epochs 300 --bn-recal 1 --device auto --data-dir prepped_data_n02 --out results/lens_diag/long300_noisy
+n10_cv_sd0_s4 --model cv_fft --bn 1 --sdrop 0 --seed 4 --epochs 300 --bn-recal 1 --device auto --data-dir prepped_data_n10 --out results/lens_diag/long300_noisy
+n10_cv_sd0.1_s4 --model cv_fft --bn 1 --sdrop 0.1 --seed 4 --epochs 300 --bn-recal 1 --device auto --data-dir prepped_data_n10 --out results/lens_diag/long300_noisy
+n10_rv_sd0_s4 --model rv_fft2ch --widths 23,45,91 --fc 90 --bn 1 --sdrop 0 --seed 4 --epochs 300 --bn-recal 1 --device auto --data-dir prepped_data_n10 --out results/lens_diag/long300_noisy
+n10_rv_sd0.1_s4 --model rv_fft2ch --widths 23,45,91 --fc 90 --bn 1 --sdrop 0.1 --seed 4 --epochs 300 --bn-recal 1 --device auto --data-dir prepped_data_n10 --out results/lens_diag/long300_noisy
+n10_rvwide_sd0_s4 --model rv_fft2ch --widths 32,64,128 --fc 128 --bn 1 --sdrop 0 --seed 4 --epochs 300 --bn-recal 1 --device auto --data-dir prepped_data_n10 --out results/lens_diag/long300_noisy
+n10_rvwide_sd0.1_s4 --model rv_fft2ch --widths 32,64,128 --fc 128 --bn 1 --sdrop 0.1 --seed 4 --epochs 300 --bn-recal 1 --device auto --data-dir prepped_data_n10 --out results/lens_diag/long300_noisy

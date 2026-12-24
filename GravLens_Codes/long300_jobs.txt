@@ -1,0 +1,21 @@
+# 300-epoch GPU comparison (2026-10-28). Adam lr 1e-3, batch 64, MSE, fixed 4200/900/900 split.
+# --bn-recal 1: BN statistics recomputed over the full training set before every evaluation.
+# Setups 1-5 = requested; rv_fft2ch = param-matched real CNN on the same FFT input (fair control).
+rv_pix_s0 --model rv_pix --bn 0 --seed 0 --epochs 300 --bn-recal 1 --device auto --out results/lens_diag/long300
+rv_pix_s1 --model rv_pix --bn 0 --seed 1 --epochs 300 --bn-recal 1 --device auto --out results/lens_diag/long300
+rv_pix_s2 --model rv_pix --bn 0 --seed 2 --epochs 300 --bn-recal 1 --device auto --out results/lens_diag/long300
+rv_pix_bn_s0 --model rv_pix --bn 1 --seed 0 --epochs 300 --bn-recal 1 --device auto --out results/lens_diag/long300
+rv_pix_bn_s1 --model rv_pix --bn 1 --seed 1 --epochs 300 --bn-recal 1 --device auto --out results/lens_diag/long300
+rv_pix_bn_s2 --model rv_pix --bn 1 --seed 2 --epochs 300 --bn-recal 1 --device auto --out results/lens_diag/long300
+cv_nobn_s0 --model cv_fft --bn 0 --seed 0 --epochs 300 --bn-recal 1 --device auto --out results/lens_diag/long300
+cv_nobn_s1 --model cv_fft --bn 0 --seed 1 --epochs 300 --bn-recal 1 --device auto --out results/lens_diag/long300
+cv_nobn_s2 --model cv_fft --bn 0 --seed 2 --epochs 300 --bn-recal 1 --device auto --out results/lens_diag/long300
+cv_base_s0 --model cv_fft --bn 1 --seed 0 --epochs 300 --bn-recal 1 --device auto --out results/lens_diag/long300
+cv_base_s1 --model cv_fft --bn 1 --seed 1 --epochs 300 --bn-recal 1 --device auto --out results/lens_diag/long300
+cv_base_s2 --model cv_fft --bn 1 --seed 2 --epochs 300 --bn-recal 1 --device auto --out results/lens_diag/long300
+cv_sd0.1_s0 --model cv_fft --bn 1 --sdrop 0.1 --seed 0 --epochs 300 --bn-recal 1 --device auto --out results/lens_diag/long300
+cv_sd0.1_s1 --model cv_fft --bn 1 --sdrop 0.1 --seed 1 --epochs 300 --bn-recal 1 --device auto --out results/lens_diag/long300
+cv_sd0.1_s2 --model cv_fft --bn 1 --sdrop 0.1 --seed 2 --epochs 300 --bn-recal 1 --device auto --out results/lens_diag/long300
+rv_fft2ch_s0 --model rv_fft2ch --bn 1 --widths 23,45,91 --fc 90 --seed 0 --epochs 300 --bn-recal 1 --device auto --out results/lens_diag/long300
+rv_fft2ch_s1 --model rv_fft2ch --bn 1 --widths 23,45,91 --fc 90 --seed 1 --epochs 300 --bn-recal 1 --device auto --out results/lens_diag/long300
+rv_fft2ch_s2 --model rv_fft2ch --bn 1 --widths 23,45,91 --fc 90 --seed 2 --epochs 300 --bn-recal 1 --device auto --out results/lens_diag/long300
